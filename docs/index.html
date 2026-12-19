@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampaignPulse Studio — Social Media &amp; KPI Analytics</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #111a2e;
+      --border: #24324d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent2: #10b981;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.5rem;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 1.25rem; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+    h1 { margin: 0; font-size: 1.5rem; color: var(--accent); }
+    .subtitle { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    .header-actions { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .mode-pill { font-size: 0.82rem; padding: 0.3rem 0.7rem; border-radius: 999px; background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .btn {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      padding: 0.65rem 1rem;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #0b1220;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.9rem; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; }
+    .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--accent2); }
+    .stat-lbl { font-size: 0.85rem; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+    section.panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.15rem; }
+    h2 { margin: 0 0 0.85rem; font-size: 1.1rem; color: #fff; }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; margin-block-end: 0.85rem; }
+    label { font-size: 0.9rem; font-weight: 600; }
+    input, select {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      padding: 0.6rem 0.75rem;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible, .table-wrapper:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    :is(input, select):user-invalid { border-color: var(--err); }
+    :is(input, select):user-valid { border-color: var(--accent2); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .table-wrapper { overflow: auto; max-inline-size: 100%; max-block-size: min(460px, 70vh); container-type: inline-size; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.9rem; }
+    caption { text-align: left; font-weight: 600; padding: 0.6rem 0.75rem; color: var(--muted); }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; background: #18233c; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    tbody th { position: sticky; inset-inline-start: 0; background: var(--card); z-index: 1; }
+    .hook-list { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
+    .hook-item { background: #0b1220; border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.92rem; }
+    .status { font-size: 0.88rem; color: var(--accent2); min-height: 1.25rem; margin-top: 0.4rem; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--border); margin-block-end: 0.85rem; border-radius: 8px; overflow: hidden; }
+      tbody th { position: static; background: #18233c; }
+      td::before { content: attr(data-label) ": "; font-weight: 700; color: var(--muted); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>CampaignPulse Studio</h1>
+        <p class="subtitle">Social Media Content Calendar, Hook Generator &amp; KPI Tracker</p>
+      </div>
+      <div class="header-actions">
+        <span class="mode-pill" id="mode-pill">Connecting...</span>
+        <button type="button" class="btn btn-ghost" id="export-btn">Export CSV</button>
+      </div>
+    </header>
+
+    <div class="stats" id="stats" aria-live="polite">
+      <div class="stat"><div class="stat-val" id="s-total">0</div><div class="stat-lbl">Campaigns</div></div>
+      <div class="stat"><div class="stat-val" id="s-impr">0</div><div class="stat-lbl">Total Impressions</div></div>
+      <div class="stat"><div class="stat-val" id="s-save">0%</div><div class="stat-lbl">Avg Save Rate</div></div>
+      <div class="stat"><div class="stat-val" id="s-ctr">0%</div><div class="stat-lbl">Avg CTR</div></div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel" aria-labelledby="add-heading">
+        <h2 id="add-heading">Log Content Campaign</h2>
+        <form id="campaign-form" aria-labelledby="add-heading">
+          <div class="row-2">
+            <div class="field">
+              <label for="brand">Brand / Client *</label>
+              <input id="brand" name="brand" required placeholder="e.g., Pathway to Trade" />
+            </div>
+            <div class="field">
+              <label for="platform">Platform *</label>
+              <select id="platform" name="platform" required>
+                <option value="Instagram Reel">Instagram Reel</option>
+                <option value="Instagram Post">Instagram Post</option>
+                <option value="LinkedIn">LinkedIn</option>
+                <option value="YouTube Shorts">YouTube Shorts</option>
+              </select>
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="format">Format *</label>
+              <input id="format" name="format" required value="9:16 Video" />
+            </div>
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <option value="Planned">Planned</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Published">Published</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="hook">Opening Hook *</label>
+            <input id="hook" name="hook" required placeholder="First 3-second hook or headline" />
+          </div>
+          <div class="field">
+            <label for="cta">Call to Action *</label>
+            <input id="cta" name="cta" required placeholder="e.g., Comment ROADMAP" />
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="impressions">Impressions</label>
+              <input id="impressions" name="impressions" inputmode="numeric" value="1000" />
+            </div>
+            <div class="field">
+              <label for="reach">Reach</label>
+              <input id="reach" name="reach" inputmode="numeric" value="850" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="saves">Saves</label>
+              <input id="saves" name="saves" inputmode="numeric" value="40" />
+            </div>
+            <div class="field">
+              <label for="clicks">Link Clicks</label>
+              <input id="clicks" name="clicks" inputmode="numeric" value="25" />
+            </div>
+          </div>
+          <button type="submit" class="btn">Save Campaign</button>
+          <div id="form-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="hook-heading">
+        <h2 id="hook-heading">Hook Formula Studio</h2>
+        <form id="hook-form" aria-labelledby="hook-heading">
+          <div class="field">
+            <label for="h-topic">Topic *</label>
+            <input id="h-topic" name="topic" required value="Australian trade careers" />
+          </div>
+          <div class="field">
+            <label for="h-aud">Target Audience *</label>
+            <input id="h-aud" name="audience" required value="international students" />
+          </div>
+          <button type="submit" class="btn">Generate A/B Hooks</button>
+        </form>
+        <div id="hook-results" class="hook-list" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div tabindex="0" role="region" aria-labelledby="camp-cap" class="table-wrapper">
+        <table>
+          <caption id="camp-cap">Campaign Performance &amp; KPIs</caption>
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th>Platform</th>
+              <th>Hook</th>
+              <th>Impressions</th>
+              <th>Save Rate</th>
+              <th>3s Hold</th>
+              <th>CTR</th>
+            </tr>
+          </thead>
+          <tbody id="camp-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LS_KEY = 'campaignpulse_campaigns_v1';
+    const SEED_CAMPAIGNS = [
+      { id: 3, brand: 'Pathway to Trade Australia', platform: 'Instagram Reel', format: '9:16 Video', hook: 'Stuck picking expensive degrees? Trades are booming across Sydney & Perth.', cta: 'Comment ROADMAP for our 2026-27 guide', status: 'Published', impressions: 14200, reach: 11800, saves: 490, three_sec_views: 5400, clicks: 310, spend_inr: 1200 },
+      { id: 2, brand: 'Godspeed Accountants', platform: 'Instagram Post', format: '1:1 Carousel', hook: 'Driving Uber or working on an ABN? Do not miss GST from dollar one.', cta: 'Book tax review at godspeedaccountants.com', status: 'Published', impressions: 8600, reach: 7100, saves: 340, three_sec_views: 0, clicks: 195, spend_inr: 800 },
+      { id: 1, brand: 'Campus Tech Club', platform: 'LinkedIn', format: 'Document PDF', hook: 'How our 3rd-sem team shipped an SIH web prototype in 48 hours.', cta: 'Save and share with your hackathon team', status: 'Scheduled', impressions: 3200, reach: 2750, saves: 128, three_sec_views: 0, clicks: 84, spend_inr: 0 },
+    ];
+    let usingApi = false;
+
+    function enrichKpis(c) {
+      const impr = Math.max(0, Number(c.impressions) || 0);
+      const reach = Math.max(0, Number(c.reach) || 0);
+      const saves = Math.max(0, Number(c.saves) || 0);
+      const hold3 = Math.max(0, Number(c.three_sec_views) || 0);
+      const clicks = Math.max(0, Number(c.clicks) || 0);
+      return {
+        ...c,
+        impressions: impr,
+        reach,
+        saves,
+        three_sec_views: hold3,
+        clicks,
+        save_rate_pct: reach > 0 ? Number(((saves / reach) * 100).toFixed(2)) : 0,
+        hold_rate_pct: impr > 0 ? Number(((hold3 / impr) * 100).toFixed(2)) : 0,
+        ctr_pct: impr > 0 ? Number(((clicks / impr) * 100).toFixed(2)) : 0,
+      };
+    }
+
+    function getLocalCampaigns() {
+      const raw = localStorage.getItem(LS_KEY);
+      const list = raw ? JSON.parse(raw) : SEED_CAMPAIGNS;
+      if (!raw) localStorage.setItem(LS_KEY, JSON.stringify(list));
+      return list.map(enrichKpis);
+    }
+
+    function summarizeLocal(list) {
+      const totalImpr = list.reduce((s, x) => s + x.impressions, 0);
+      const totalReach = list.reduce((s, x) => s + x.reach, 0);
+      const totalSaves = list.reduce((s, x) => s + x.saves, 0);
+      const totalClicks = list.reduce((s, x) => s + x.clicks, 0);
+      return {
+        total_campaigns: list.length,
+        total_impressions: totalImpr,
+        avg_save_rate_pct: totalReach > 0 ? Number(((totalSaves / totalReach) * 100).toFixed(2)) : 0,
+        avg_ctr_pct: totalImpr > 0 ? Number(((totalClicks / totalImpr) * 100).toFixed(2)) : 0,
+      };
+    }
+
+    function generateLocalHooks(topic, audience) {
+      const t = (topic || 'social media growth').trim();
+      const a = (audience || 'early-stage startups').trim();
+      return [
+        { style: 'contrarian', hook: `Stop posting ${t} like a brochure—here is why ${a} scroll past it.` },
+        { style: 'contrarian', hook: `Most ${a} get ${t} backwards. Fix these 3 things before your next post.` },
+        { style: 'problem_solution', hook: `Struggling to turn ${t} views into real leads for ${a}? Try this 3-step funnel.` },
+        { style: 'problem_solution', hook: `Low saves on ${t}? Use this exact hook + CTA structure this week.` },
+        { style: 'checklist', hook: `3 non-negotiable ${t} checks every ${a} should run before hitting publish.` },
+        { style: 'checklist', hook: `Save this ${t} cheat sheet: 4 high-retention formats working right now.` },
+      ];
+    }
+
+    function renderDashboard(campaigns, summary) {
+      document.getElementById('s-total').textContent = summary.total_campaigns;
+      document.getElementById('s-impr').textContent = summary.total_impressions.toLocaleString();
+      document.getElementById('s-save').textContent = summary.avg_save_rate_pct + '%';
+      document.getElementById('s-ctr').textContent = summary.avg_ctr_pct + '%';
+
+      const tbody = document.getElementById('camp-body');
+      tbody.innerHTML = '';
+      for (const c of campaigns) {
+        const tr = document.createElement('tr');
+        const brandTh = document.createElement('th');
+        brandTh.textContent = c.brand;
+        tr.appendChild(brandTh);
+        const cells = [
+          ['Platform', c.platform],
+          ['Hook', c.hook],
+          ['Impressions', c.impressions.toLocaleString()],
+          ['Save Rate', c.save_rate_pct + '%'],
+          ['3s Hold', c.hold_rate_pct + '%'],
+          ['CTR', c.ctr_pct + '%'],
+        ];
+        for (const [label, val] of cells) {
+          const td = document.createElement('td');
+          td.dataset.label = label;
+          td.textContent = val;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadDashboard() {
+      const pill = document.getElementById('mode-pill');
+      try {
+        const [cRes, aRes] = await Promise.all([fetch('/api/campaigns'), fetch('/api/analytics')]);
+        if (!cRes.ok || !aRes.ok) throw new Error('API unavailable');
+        const cData = await cRes.json();
+        const aData = await aRes.json();
+        usingApi = true;
+        pill.textContent = 'Backend: Python + SQLite';
+        renderDashboard(cData.campaigns, aData);
+      } catch {
+        usingApi = false;
+        pill.textContent = 'Live Browser Mode (LocalStorage)';
+        const list = getLocalCampaigns();
+        renderDashboard(list, summarizeLocal(list));
+      }
+    }
+
+    document.getElementById('campaign-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = Object.fromEntries(new FormData(e.target).entries());
+      const status = document.getElementById('form-status');
+      if (usingApi) {
+        const res = await fetch('/api/campaigns', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (res.ok) {
+          status.textContent = 'Campaign saved to SQLite.';
+          e.target.reset();
+          loadDashboard();
+        } else {
+          const err = await res.json();
+          status.textContent = err.error || 'Could not save campaign.';
+        }
+      } else {
+        const list = getLocalCampaigns();
+        const nextId = list.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
+        list.unshift(enrichKpis({ id: nextId, ...body }));
+        localStorage.setItem(LS_KEY, JSON.stringify(list));
+        status.textContent = 'Campaign saved in browser storage.';
+        e.target.reset();
+        loadDashboard();
+      }
+    });
+
+    document.getElementById('hook-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = Object.fromEntries(new FormData(e.target).entries());
+      let hooks = [];
+      if (usingApi) {
+        const res = await fetch('/api/hooks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        hooks = (await res.json()).hooks;
+      } else {
+        hooks = generateLocalHooks(payload.topic, payload.audience);
+      }
+      const box = document.getElementById('hook-results');
+      box.innerHTML = '';
+      for (const item of hooks) {
+        const div = document.createElement('div');
+        div.className = 'hook-item';
+        div.textContent = `[${item.style}] ${item.hook}`;
+        box.appendChild(div);
+      }
+    });
+
+    document.getElementById('export-btn').addEventListener('click', () => {
+      if (usingApi) {
+        window.location.href = '/api/export.csv';
+        return;
+      }
+      const list = getLocalCampaigns();
+      const cols = ['id', 'brand', 'platform', 'format', 'hook', 'cta', 'status', 'impressions', 'reach', 'saves', 'clicks', 'save_rate_pct', 'hold_rate_pct', 'ctr_pct'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [cols.join(','), ...list.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'campaigns.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    loadDashboard();
+  </script>
+</body>
+</html>

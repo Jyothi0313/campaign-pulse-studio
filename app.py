@@ -15,7 +15,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = BASE_DIR / "docs"
 DEFAULT_DB = BASE_DIR / "campaigns.db"
 
 HOOK_FORMULAS = {
